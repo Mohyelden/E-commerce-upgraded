@@ -1,0 +1,228 @@
+<!-- Full page (no navbar/footer) -->
+<div class="relative min-h-screen w-full bg-gradient-to-br from-neutral-50 to-neutral-100 dark:from-neutral-950 dark:to-neutral-900 overflow-hidden">
+
+  <!-- Full-page loading overlay spinner -->
+  @if (loading) {
+    <div class="absolute inset-0 bg-black/30 flex items-center justify-center z-50">
+      <div class="h-12 w-12 border-4 border-white/70 border-t-transparent rounded-full animate-spin"
+           style="border-top-color:#009970"></div>
+    </div>
+  }
+
+  <!-- Soft background accents -->
+  <div class="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full opacity-25 blur-3xl" style="background:#009970;"></div>
+  <div class="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full opacity-25 blur-3xl" style="background:#45c3a7;"></div>
+
+  <!-- Page container -->
+  <section class="mx-auto w-11/12 max-w-6xl py-10 grid place-items-center">
+    <div class="w-full grid lg:grid-cols-2 gap-6 lg:gap-8">
+
+      <!-- Left: form card -->
+      <div class="rounded-3xl border border-neutral-200/70 dark:border-neutral-800/80 bg-white/80 dark:bg-neutral-900/70 backdrop-blur-xl shadow-[0_10px_40px_-15px_rgba(0,0,0,0.3)]">
+        <div class="p-6 sm:p-8 lg:p-10">
+          <h1 class="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
+            Create your account
+          </h1>
+          <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+            Join us for faster checkout and order tracking.
+          </p>
+
+          <!-- Server error (top-level) -->
+          @if (serverError) {
+            <div class="mt-4 p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/40 dark:bg-rose-900/20 dark:text-rose-200">
+              <i class="fa-solid fa-circle-exclamation me-2"></i>{{ serverError }}
+            </div>
+          }
+
+          <!-- Form -->
+          <form class="mt-8 space-y-5" [formGroup]="registerForm" (ngSubmit)="submit()">
+
+            <!-- Name -->
+            <label class="block">
+              <span class="text-sm font-medium text-neutral-700 dark:text-neutral-300">Name</span>
+              <input formControlName="name" type="text" placeholder="Your full name"
+                     class="mt-1 w-full h-12 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white/90 dark:bg-neutral-900/90 px-3 text-[15px] text-neutral-900 dark:text-neutral-100 outline-none focus:ring-2"
+                     style="--tw-ring-color:#009970" />
+              @if (f['name'].errors && (f['name'].touched || f['name'].dirty)) {
+                <div class="mt-2 p-3 text-sm rounded-lg bg-red-50 text-red-700 dark:bg-gray-800 dark:text-red-400">
+                  <ul class="list-disc list-inside">
+                    @if (f['name'].errors['required']) { <li>Name is required.</li> }
+                    @if (f['name'].errors['minlength']) { <li>Minimum 2 characters.</li> }
+                    @if (f['name'].errors['maxlength']) { <li>Maximum 20 characters.</li> }
+                  </ul>
+                </div>
+              }
+            </label>
+
+            <!-- Email -->
+            <label class="block">
+              <span class="text-sm font-medium text-neutral-700 dark:text-neutral-300">Email</span>
+              <input formControlName="email" type="email" placeholder="you@example.com"
+                     class="mt-1 w-full h-12 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white/90 dark:bg-neutral-900/90 px-3 text-[15px] text-neutral-900 dark:text-neutral-100 outline-none focus:ring-2"
+                     style="--tw-ring-color:#009970" />
+              @if (f['email'].errors && (f['email'].touched || f['email'].dirty)) {
+                <div class="mt-2 p-3 text-sm rounded-lg bg-red-50 text-red-700 dark:bg-gray-800 dark:text-red-400">
+                  <ul class="list-disc list-inside">
+                    @if (f['email'].errors['required']) { <li>Email is required.</li> }
+                    @if (f['email'].errors['email']) { <li>Please enter a valid email address.</li> }
+                  </ul>
+                </div>
+              }
+            </label>
+
+            <!-- Passwords -->
+            <!-- Passwords -->
+<div class="grid sm:grid-cols-2 gap-4">
+
+  <!-- Password -->
+  <label class="block">
+    <span class="text-sm font-medium text-neutral-700 dark:text-neutral-300">Password</span>
+
+    <!-- input + eye -->
+    <div class="relative mt-1">
+      <input
+        [type]="passwordType"
+        formControlName="password"
+        placeholder="••••••••"
+        class="w-full h-12 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white/90 dark:bg-neutral-900/90 px-3 pe-10 text-[15px] text-neutral-900 dark:text-neutral-100 outline-none focus:ring-2"
+        style="--tw-ring-color:#009970" />
+
+      <button type="button"
+              class="absolute inset-y-0 right-2 my-auto h-8 w-8 grid place-items-center rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800"
+              aria-label="Toggle password visibility"
+              (click)="toggle('pw')">
+        @if (!showPassword) {
+          <!-- eye -->
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        } @else {
+          <!-- eye-slash -->
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 3l18 18M10.6 10.6A3 3 0 0 0 9 12a3 3 0 0 0 3 3 3 3 0 0 0 1.4-.36M17.94 17.94C15.99 19.26 14.09 20 12 20 5 20 1 12 1 12a22.9 22.9 0 0 1 5.06-6.06M12 4c7 0 11 8 11 8a22.9 22.9 0 0 1-3.06 4.06"/>
+          </svg>
+        }
+      </button>
+    </div>
+
+    @if (f['password'].errors && (f['password'].touched || f['password'].dirty)) {
+      <div class="mt-2 p-3 text-sm rounded-lg bg-red-50 text-red-700 dark:bg-gray-800 dark:text-red-400">
+        <ul class="list-disc list-inside">
+          @if (f['password'].errors['required']) { <li>Password is required.</li> }
+          @if (f['password'].errors['minlength']) { <li>At least 6 characters.</li> }
+        </ul>
+      </div>
+    }
+  </label>
+
+  <!-- Confirm Password -->
+  <label class="block">
+    <span class="text-sm font-medium text-neutral-700 dark:text-neutral-300">Confirm Password</span>
+
+    <div class="relative mt-1">
+      <input
+        [type]="rePasswordType"
+        formControlName="rePassword"
+        placeholder="••••••••"
+        class="w-full h-12 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white/90 dark:bg-neutral-900/90 px-3 pe-10 text-[15px] text-neutral-900 dark:text-neutral-100 outline-none focus:ring-2"
+        style="--tw-ring-color:#009970" />
+
+      <button type="button"
+              class="absolute inset-y-0 right-2 my-auto h-8 w-8 grid place-items-center rounded-md hover:bg-neutral-100 dark:hover:bg-neutral-800"
+              aria-label="Toggle confirm password visibility"
+              (click)="toggle('repw')">
+        @if (!showRePassword) {
+          <!-- eye -->
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7Z"/>
+            <circle cx="12" cy="12" r="3"/>
+          </svg>
+        } @else {
+          <!-- eye-slash -->
+          <svg viewBox="0 0 24 24" class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 3l18 18M10.6 10.6A3 3 0 0 0 9 12a3 3 0 0 0 3 3 3 3 0 0 0 1.4-.36M17.94 17.94C15.99 19.26 14.09 20 12 20 5 20 1 12 1 12a22.9 22.9 0 0 1 5.06-6.06M12 4c7 0 11 8 11 8a22.9 22.9 0 0 1-3.06 4.06"/>
+          </svg>
+        }
+      </button>
+    </div>
+
+    @if ((f['rePassword'].touched || f['rePassword'].dirty) && (f['rePassword'].errors || formErrors?.['passwordsMismatch'])) {
+      <div class="mt-2 p-3 text-sm rounded-lg bg-red-50 text-red-700 dark:bg-gray-800 dark:text-red-400">
+        <ul class="list-disc list-inside">
+          @if (f['rePassword'].errors?.['required']) { <li>Confirm your password.</li> }
+          @if (f['rePassword'].errors?.['minlength']) { <li>At least 6 characters.</li> }
+          @if (formErrors?.['passwordsMismatch']) { <li>Passwords do not match.</li> }
+        </ul>
+      </div>
+    }
+  </label>
+
+</div>
+
+
+            <!-- Phone -->
+            <label class="block">
+              <span class="text-sm font-medium text-neutral-700 dark:text-neutral-300">Phone</span>
+              <input formControlName="phone" type="tel" placeholder="+20 101 070 0701"
+                     class="mt-1 w-full h-12 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white/90 dark:bg-neutral-900/90 px-3 text-[15px] text-neutral-900 dark:text-neutral-100 outline-none focus:ring-2"
+                     style="--tw-ring-color:#009970" />
+              <p class="mt-1 text-xs text-neutral-500 dark:text-neutral-400">
+                Allowed: digits, spaces, ( ), - ; may start with + · Min length 8 (e.g., +20 101 070 0701)
+              </p>
+              @if (f['phone'].errors && (f['phone'].touched || f['phone'].dirty)) {
+                <div class="mt-2 p-3 text-sm rounded-lg bg-red-50 text-red-700 dark:bg-gray-800 dark:text-red-400">
+                  <ul class="list-disc list-inside">
+                    @if (f['phone'].errors['required']) { <li>Phone number is required.</li> }
+                    @if (f['phone'].errors['pattern']) {
+                      <li>
+                        Invalid format. Use only digits, spaces, parentheses or dashes, may start with <code>+</code>,
+                        and must be at least 8 characters. Example: <b>+20 101 070 0701</b>
+                      </li>
+                    }
+                  </ul>
+                </div>
+              }
+            </label>
+
+            <!-- Actions -->
+            <div class="pt-2 flex items-center justify-between gap-3">
+              <a class="text-sm text-neutral-500 dark:text-neutral-400">
+                Already have an account?
+                <span routerLink="/login" class="text-[#009970] hover:underline">Sign in</span>
+              </a>
+
+              <button type="submit"
+                      [disabled]="loading || registerForm.invalid"
+                      class="inline-flex items-center justify-center h-11 px-6 rounded-xl text-white font-medium shadow-md transition active:scale-[.99] disabled:opacity-60 disabled:cursor-not-allowed"
+                      style="background:#009970">
+                @if (!loading) {
+                  <svg xmlns="http://www.w3.org/2000/svg" class="mr-2 h-4 w-4" viewBox="0 0 24 24" fill="none">
+                    <path d="M12 5v14M5 12h14" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                  </svg>
+                } @else {
+                  <svg class="mr-2 h-4 w-4 animate-spin" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" stroke="white" stroke-width="3" fill="none" opacity="0.25"></circle>
+                    <path d="M22 12a10 10 0 0 1-10 10" stroke="white" stroke-width="3" fill="none"></path>
+                  </svg>
+                }
+                Create account
+              </button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <!-- Right: promo / illustration panel (design-only) -->
+      <div class="rounded-3xl border border-neutral-200/70 dark:border-neutral-800/80 overflow-hidden relative bg-white/60 dark:bg-neutral-900/60 backdrop-blur-xl p-10">
+        <h2 class="text-2xl sm:text-3xl font-semibold text-neutral-900 dark:text-neutral-50">Perks of joining</h2>
+        <ul class="mt-4 space-y-3 text-neutral-700 dark:text-neutral-300 text-sm">
+          <li class="flex items-start gap-2"><span class="mt-1 h-1.5 w-1.5 rounded-full" style="background:#009970"></span> Faster checkout with saved details</li>
+          <li class="flex items-start gap-2"><span class="mt-1 h-1.5 w-1.5 rounded-full" style="background:#009970"></span> Track orders & returns easily</li>
+          <li class="flex items-start gap-2"><span class="mt-1 h-1.5 w-1.5 rounded-full" style="background:#009970"></span> Exclusive offers for members</li>
+        </ul>
+      </div>
+
+    </div>
+  </section>
+</div>

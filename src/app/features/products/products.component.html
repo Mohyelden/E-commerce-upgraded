@@ -1,0 +1,142 @@
+<!-- =========================
+     Products Section
+========================= -->
+<section class="w-11/12 mx-auto py-8">
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <h2 class="text-2xl font-semibold text-neutral-900 dark:text-neutral-100">All Products</h2>
+
+    <!-- Small toolbar -->
+    <div class="flex items-center gap-3 text-xs">
+      <label class="flex items-center gap-2">
+        <span class="text-neutral-500 dark:text-neutral-400">Per page</span>
+        <select
+          class="h-8 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-neutral-900 px-2 text-neutral-700 dark:text-neutral-200"
+          [ngModel]="pageSize"
+          (ngModelChange)="pageSizeChanged($event)">
+          <option [ngValue]="8">8</option>
+          <option [ngValue]="12">12</option>
+          <option [ngValue]="16">16</option>
+          <option [ngValue]="20">20</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
+  @if (!productList.length) {
+    <div class="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white/60 dark:bg-neutral-900/60 p-10 text-center">
+      <p class="text-neutral-600 dark:text-neutral-300">No products found.</p>
+    </div>
+  } @else {
+    <div class="grid gap-4 sm:gap-5 grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+      @for (prod of productList
+              | paginate: {
+                  id: 'products',
+                  itemsPerPage: pageSize,
+                  currentPage: page,
+                  totalItems: total
+                }; track prod._id) {
+
+        <article
+          class="group relative rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-900 overflow-hidden hover:shadow-lg transition">
+
+          <!-- Product image -->
+          <div class="relative cursor-pointer" [routerLink]="['/details', prod._id]">
+            <img
+              class="aspect-[4/5] w-full object-cover transition-transform duration-500 group-hover:scale-105"
+              [src]="prod.imageCover || (prod.images.length ? prod.images[0] : '/images/placeholder.avif')"
+              [alt]="prod.title || 'Product'"
+              loading="lazy" />
+
+            @if (prod.priceAfterDiscount && prod.priceAfterDiscount < prod.price) {
+              <span class="absolute left-2 top-2 inline-flex items-center gap-1 rounded-full bg-rose-600 text-white text-[11px] font-semibold px-2 py-1 shadow">
+                <i class="fa-solid fa-tag"></i>
+                -{{ ((1 - (prod.priceAfterDiscount / prod.price)) * 100) | number:'1.0-0' }}%
+              </span>
+            }
+
+            <span class="absolute right-2 top-2 rounded-full bg-white/90 dark:bg-neutral-800/90 backdrop-blur px-2 py-1 text-[11px] font-medium text-neutral-700 dark:text-neutral-200 border border-neutral-200 dark:border-neutral-700">
+              {{ prod.brand.name }}
+            </span>
+          </div>
+
+          <!-- Product details -->
+          <div class="p-3 sm:p-4">
+            <div class="text-[11px] font-medium text-emerald-700 dark:text-emerald-400 mb-1">
+              {{ prod.category.name }}
+            </div>
+
+            <h3 class="line-clamp-2 text-sm sm:text-[15px] font-semibold text-neutral-900 dark:text-neutral-100">
+              {{ prod.title }}
+            </h3>
+
+            <div class="mt-2 flex items-center justify-between">
+              <div class="flex items-center gap-1 text-amber-500">
+                <i class="fa-solid fa-star"></i>
+                <span class="text-xs text-neutral-700 dark:text-neutral-300 ml-1">
+                  {{ (prod.ratingsAverage || 0) | number:'1.1-1' }}
+                </span>
+                <span class="text-xs text-neutral-400">({{ prod.ratingsQuantity || 0 }})</span>
+              </div>
+              <div class="text-[11px] text-neutral-500">
+                Sold: {{ (prod.sold ?? 0) | number:'1.0-0' }}
+              </div>
+            </div>
+
+            <div class="mt-3 flex items-end gap-2">
+              @if (prod.priceAfterDiscount && prod.priceAfterDiscount < prod.price) {
+                <div class="text-lg font-bold text-emerald-700 dark:text-emerald-400">
+                  {{ prod.priceAfterDiscount | number:'1.0-0' }} EGP
+                </div>
+                <div class="text-sm line-through text-neutral-400">
+                  {{ prod.price | number:'1.0-0' }} EGP
+                </div>
+              } @else {
+                <div class="text-lg font-bold text-neutral-900 dark:text-neutral-100">
+                  {{ prod.price | number:'1.0-0' }} EGP
+                </div>
+              }
+            </div>
+
+            <div class="mt-4 flex items-center gap-2">
+              <!-- FIXED add to cart -->
+              <button
+                type="button"
+                (click)="addProductItemCart(prod._id)"
+                [disabled]="adding.has(prod._id)"
+                class="inline-flex flex-1 items-center justify-center h-10 rounded-xl bg-emerald-600 text-white text-sm font-medium hover:bg-emerald-700 active:scale-[.99] transition disabled:opacity-60 disabled:cursor-not-allowed"
+                aria-label="Add to cart">
+
+                @if (!adding.has(prod._id)) {
+                  <i class="fa-solid fa-cart-plus mr-2"></i>
+                } @else {
+                  <svg class="mr-2 h-4 w-4 animate-spin" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" stroke="white" stroke-width="3" fill="none" opacity="0.25"></circle>
+                    <path d="M22 12a10 10 0 0 1-10 10" stroke="white" stroke-width="3" fill="none"></path>
+                  </svg>
+                }
+                Add to cart
+              </button>
+
+              <button type="button" class="inline-flex items-center justify-center h-10 w-10 rounded-xl border border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-neutral-800 active:scale-[.99] transition" aria-label="Add to wishlist">
+                <i class="fa-regular fa-heart"></i>
+              </button>
+            </div>
+          </div>
+        </article>
+      }
+    </div>
+
+    <!-- Pagination controls -->
+    <div class="mt-8 flex items-center justify-center my-pagination">
+      <pagination-controls
+        id="products"
+        [directionLinks]="true"
+        [autoHide]="false"
+        [responsive]="true"
+        previousLabel="‹ Prev"
+        nextLabel="Next ›"
+        (pageChange)="pageChanged($event)">
+      </pagination-controls>
+    </div>
+  }
+</section>

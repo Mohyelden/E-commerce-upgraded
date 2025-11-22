@@ -1,0 +1,47 @@
+/* Subtle polish for owl nav / dots */
+.hero-owl .owl-nav,
+.cat-owl .owl-nav {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.hero-owl .owl-nav button.owl-prev,
+.hero-owl .owl-nav button.owl-next,
+.cat-owl .owl-nav button.owl-prev,
+.cat-owl .owl-nav button.owl-next {
+  pointer-events: auto;
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 40px;
+  width: 40px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.9);
+  color: #111;
+  border: 1px solid rgba(0,0,0,.06);
+  font-size: 18px;
+  line-height: 40px;
+}
+.hero-owl .owl-nav button.owl-prev { left: 12px; }
+.hero-owl .owl-nav button.owl-next { right: 12px; }
+
+.cat-owl .owl-nav button.owl-prev { left: -6px; }
+.cat-owl .owl-nav button.owl-next { right: -6px; }
+
+.hero-owl .owl-dots {
+  position: absolute;
+  width: 100%;
+  bottom: 10px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+}
+.hero-owl .owl-dots .owl-dot span {
+  width: 8px;
+  height: 8px;
+  background: rgba(255,255,255,.8);
+}
+.hero-owl .owl-dots .owl-dot.active span {
+  background: #fff;
+}

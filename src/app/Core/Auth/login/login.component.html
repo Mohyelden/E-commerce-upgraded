@@ -1,0 +1,128 @@
+<!-- Full page (no navbar/footer) -->
+<div class="relative min-h-screen w-full bg-gradient-to-br from-neutral-50 to-neutral-100 dark:from-neutral-950 dark:to-neutral-900 overflow-hidden">
+
+  <!-- Full-page loading overlay spinner -->
+  @if (loading) {
+    <div class="absolute inset-0 bg-black/30 flex items-center justify-center z-50">
+      <div class="h-12 w-12 border-4 border-white/70 border-t-transparent rounded-full animate-spin"
+           style="border-top-color:#009970"></div>
+    </div>
+  }
+
+  <!-- Soft background accents -->
+  <div class="pointer-events-none absolute -top-24 -left-24 h-80 w-80 rounded-full opacity-25 blur-3xl" style="background:#009970;"></div>
+  <div class="pointer-events-none absolute -bottom-24 -right-24 h-80 w-80 rounded-full opacity-25 blur-3xl" style="background:#45c3a7;"></div>
+
+  <!-- Page container -->
+  <section class="mx-auto w-11/12 max-w-3xl py-10 grid place-items-center">
+    <div class="w-full grid lg:grid-cols-1">
+
+      <!-- Card -->
+      <div class="rounded-3xl border border-neutral-200/70 dark:border-neutral-800/80 bg-white/80 dark:bg-neutral-900/70 backdrop-blur-xl shadow-[0_10px_40px_-15px_rgba(0,0,0,0.3)]">
+        <div class="p-6 sm:p-8 lg:p-10">
+          <h1 class="text-3xl font-semibold tracking-tight text-neutral-900 dark:text-neutral-50">
+            Welcome back
+          </h1>
+          <p class="mt-1 text-sm text-neutral-600 dark:text-neutral-400">
+            Sign in to continue.
+          </p>
+
+          <!-- Success banner -->
+          @if (registeredJustNow) {
+            <div class="mt-4 p-3 rounded-xl border border-emerald-200 bg-emerald-50 text-emerald-700 dark:border-emerald-900/40 dark:bg-emerald-900/20 dark:text-emerald-200">
+              <i class="fa-solid fa-circle-check me-2"></i>Your account was created. Please sign in.
+            </div>
+          }
+
+          <!-- Error banner -->
+          @if (serverError) {
+            <div class="mt-4 p-3 rounded-xl border border-rose-200 bg-rose-50 text-rose-700 dark:border-rose-900/40 dark:bg-rose-900/20 dark:text-rose-200">
+              <i class="fa-solid fa-circle-exclamation me-2"></i>{{ serverError }}
+            </div>
+          }
+
+          <!-- Form -->
+          <form class="mt-8 space-y-5" [formGroup]="loginForm" (ngSubmit)="submit()">
+
+            <!-- Email -->
+            <label class="block">
+              <span class="text-sm font-medium text-neutral-700 dark:text-neutral-300">Email</span>
+              <input formControlName="email" type="email" placeholder="you@example.com"
+                class="mt-1 w-full h-12 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white/90 dark:bg-neutral-900/90 px-3 text-[15px] text-neutral-900 dark:text-neutral-100 outline-none focus:ring-2"
+                style="--tw-ring-color:#009970" />
+              @if (f['email'].errors && (f['email'].touched || f['email'].dirty)) {
+                <div class="mt-2 p-3 text-sm rounded-lg bg-red-50 text-red-700 dark:bg-gray-800 dark:text-red-400" role="alert">
+                  <ul class="list-disc list-inside">
+                    @if (f['email'].errors['required']) { <li>Email is required.</li> }
+                    @if (f['email'].errors['email']) { <li>Please enter a valid email address.</li> }
+                  </ul>
+                </div>
+              }
+            </label>
+
+            <!-- Password with toggle -->
+            <label class="block">
+              <span class="text-sm font-medium text-neutral-700 dark:text-neutral-300">Password</span>
+              <div class="mt-1 relative">
+                <input
+                  formControlName="password"
+                  [type]="showPassword ? 'text' : 'password'"
+                  placeholder="••••••••"
+                  class="w-full h-12 rounded-xl border border-neutral-200 dark:border-neutral-700 bg-white/90 dark:bg-neutral-900/90 px-3 pr-11 text-[15px] text-neutral-900 dark:text-neutral-100 outline-none focus:ring-2"
+                  style="--tw-ring-color:#009970" />
+
+                <!-- Toggle button -->
+                <button
+                  type="button"
+                  (click)="togglePassword()"
+                  class="absolute inset-y-0 right-2 my-auto h-8 w-8 grid place-items-center rounded-lg text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200 hover:bg-neutral-100/70 dark:hover:bg-neutral-800/70"
+                  aria-label="Toggle password visibility">
+                  <i class="fa-solid" [ngClass]="showPassword ? 'fa-eye-slash' : 'fa-eye'"></i>
+                </button>
+              </div>
+
+              @if (f['password'].errors && (f['password'].touched || f['password'].dirty)) {
+                <div class="mt-2 p-3 text-sm rounded-lg bg-red-50 text-red-700 dark:bg-gray-800 dark:text-red-400" role="alert">
+                  <ul class="list-disc list-inside">
+                    @if (f['password'].errors['required']) { <li>Password is required.</li> }
+                    @if (f['password'].errors['minlength']) { <li>At least 6 characters.</li> }
+                  </ul>
+                </div>
+              }
+            </label>
+
+            <!-- Actions -->
+            <div class="pt-2 flex items-center justify-between gap-3">
+              <a routerLink="/forgot-password" class="text-sm text-[#009970] hover:underline">
+                Forgot password?
+              </a>
+
+              <button
+                type="submit"
+                [disabled]="loading || loginForm.invalid"
+                class="inline-flex items-center justify-center h-11 px-6 rounded-xl text-white font-medium shadow-md transition active:scale-[.99] disabled:opacity-60 disabled:cursor-not-allowed"
+                style="background:#009970">
+                @if (!loading) {
+                  <svg xmlns="http://www.w3.org/2000/svg" class="mr-2 h-4 w-4" viewBox="0 0 24 24" fill="none">
+                    <path d="M5 12h14M12 5l7 7-7 7" stroke="white" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                  </svg>
+                } @else {
+                  <svg class="mr-2 h-4 w-4 animate-spin" viewBox="0 0 24 24">
+                    <circle cx="12" cy="12" r="10" stroke="white" stroke-width="3" fill="none" opacity="0.25"></circle>
+                    <path d="M22 12a10 10 0 0 1-10 10" stroke="white" stroke-width="3" fill="none"></path>
+                  </svg>
+                }
+                Sign in
+              </button>
+            </div>
+
+            <p class="text-xs text-neutral-500 dark:text-neutral-400">
+              Don’t have an account?
+              <span routerLink="/register" class="text-[#009970] hover:underline cursor-pointer">Create one</span>
+            </p>
+          </form>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
